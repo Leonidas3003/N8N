@@ -1,0 +1,24 @@
+# 1. Pegamos a versão oficial e mais recente do n8n como base
+FROM n8nio/n8n:latest
+
+# 2. Trocamos para o usuário "root" (o administrador do sistema)
+USER root
+
+# 3. O nosso Script Detetive: ele testa qual loja de aplicativos existe e instala o Python
+# O símbolo "\" no final das linhas serve apenas para quebrar o código em várias linhas para ficar mais fácil de ler
+RUN if command -v apk >/dev/null 2>&1; then \
+        apk add --update --no-cache python3 py3-pip; \
+    elif command -v apt-get >/dev/null 2>&1; then \
+        apt-get update && apt-get install -y python3 python3-pip; \
+    elif command -v microdnf >/dev/null 2>&1; then \
+        microdnf install -y python3 python3-pip; \
+    elif command -v yum >/dev/null 2>&1; then \
+        yum install -y python3 python3-pip; \
+    else \
+        echo "Nenhuma loja de aplicativos conhecida foi encontrada! Identificando o sistema..." && \
+        cat /etc/os-release && \
+        exit 1; \
+    fi
+
+# 4. Devolvemos os comandos para o usuário padrão do n8n chamado "node"
+USER node
